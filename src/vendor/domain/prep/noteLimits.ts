@@ -1,0 +1,1 @@
+export const MAXIMUM_NOTE_CHARACTERS = 200000;
