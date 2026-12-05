@@ -22,6 +22,21 @@ describe("StagingMindApiClient", () => {
     expect(transport.requests[1]?.url).toBe(`${API_URL}/api/context/file?path=Meetings%2FA%20b.md`);
   });
 
+  it("writes an account file with the bearer token", async () => {
+    const transport = new FakeTransport().queue({ status: 200, body: { path: "Actions.md" } });
+    await new StagingMindApiClient(API_URL, "token-1", transport).writeAccountFile("Actions.md", "Board");
+    expect(transport.requests[0]).toMatchObject({
+      method: "PUT",
+      url: `${API_URL}/api/context/file`,
+      headers: { Authorization: "Bearer token-1", "Content-Type": "application/json" },
+      body: JSON.stringify({ path: "Actions.md", text: "Board" }),
+    });
+    const full = new FakeTransport().queue({ status: 413, body: { error: "Your account is full." } });
+    await expect(new StagingMindApiClient(API_URL, "t", full).writeAccountFile("A.md", "x")).rejects.toThrow(
+      "Your account is full.",
+    );
+  });
+
   it("explains a run-out sign-in and an unreachable API", async () => {
     const signedOut = new StagingMindApiClient(API_URL, "old", new FakeTransport().queue({ status: 401, body: {} }));
     await expect(signedOut.listAccountFiles()).rejects.toThrow(SIGNED_OUT_MESSAGE);

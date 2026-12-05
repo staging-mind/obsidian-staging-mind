@@ -29,6 +29,7 @@ export interface PluginSettings {
   readonly sendsChangedNotes: boolean;
   readonly mirroredFiles: Readonly<Record<string, MirroredFile>>;
   readonly syncedNotes: Readonly<Record<string, string>>;
+  readonly copiedBoard: string | null;
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {
@@ -41,7 +42,23 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   sendsChangedNotes: false,
   mirroredFiles: {},
   syncedNotes: {},
+  copiedBoard: null,
 };
+
+/**
+ * The settings once the plugin is signed in, or pointed at another Staging Mind: it forgets which notes it has sent and
+ * which files it has copied, so the next sync sends every ticked note to the account now signed in and copies its files
+ * into the vault. Without this, notes sent to an earlier account would count as sent and never reach the new one.
+ * @param settings The settings before.
+ * @param change The new sign-in, or null when signed out, and the address, when it changes.
+ * @returns The settings with a fresh sync memory.
+ */
+export function withFreshSyncMemory(
+  settings: PluginSettings,
+  change: { readonly signIn: SavedSignIn | null; readonly apiUrl?: string },
+): PluginSettings {
+  return { ...settings, ...change, mirroredFiles: {}, syncedNotes: {}, copiedBoard: null };
+}
 
 /**
  * Reads the plugin's saved data, keeping each setting only when it has the right shape and using the default for
@@ -61,6 +78,7 @@ export function readSettings(saved: unknown): PluginSettings {
     sendsChangedNotes: data.sendsChangedNotes === true,
     mirroredFiles: readMirroredFiles(data.mirroredFiles),
     syncedNotes: readSyncedNotes(data.syncedNotes),
+    copiedBoard: typeof data.copiedBoard === "string" ? data.copiedBoard : null,
   };
 }
 

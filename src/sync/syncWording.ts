@@ -1,6 +1,8 @@
 import type { NoteSyncOutcome } from "../notes/NoteSync";
 import type { SyncOutcome } from "./SyncRunner";
 
+const UP_TO_DATE = "your Staging Mind notes are up to date.";
+
 /**
  * Says in a short line what a sync did, for a notice.
  * @param outcome What happened.
@@ -12,13 +14,15 @@ export function describeSync(outcome: SyncOutcome): string {
       return "Staging Mind: sign in from the plugin's settings first.";
     case "alreadyRunning":
       return "Staging Mind: a sync is already running.";
+    case "nothingNew":
+      return `Staging Mind: ${UP_TO_DATE}`;
     case "signedOut":
     case "failed":
       return `Staging Mind: ${outcome.message}`;
     case "done": {
       const { downloaded, removed, notOurs, failed } = outcome.mirror;
       const parts = [
-        downloaded === 0 && removed === 0 ? "Your Staging Mind notes are up to date." : null,
+        downloaded === 0 && removed === 0 ? UP_TO_DATE : null,
         downloaded > 0 ? `Copied ${countOf(downloaded, "note")} from Staging Mind.` : null,
         removed > 0 ? `Moved ${countOf(removed, "note")} Staging Mind deleted to the bin.` : null,
         notOurs.length > 0 ? `Left ${countOf(notOurs.length, "note")} of yours alone: ${notOurs.join(", ")}.` : null,
@@ -37,7 +41,7 @@ export function describeSync(outcome: SyncOutcome): string {
  */
 function describeSending(sending: NoteSyncOutcome): string | null {
   if (sending.kind === "notTaken") {
-    return "Your Staging Mind doesn't keep notes from the vault yet, so none were sent.";
+    return "Your ticked notes weren't sent, because this Staging Mind server doesn't keep synced notes yet.";
   }
   if (sending.kind !== "synced") {
     return null;

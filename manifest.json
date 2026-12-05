@@ -1,7 +1,7 @@
 {
   "id": "staging-mind",
   "name": "Staging Mind",
-  "version": "0.1.2",
+  "version": "0.1.4",
   "minAppVersion": "1.6.6",
   "description": "Keep a copy of the meeting write-ups, cue lists and talking points Staging Mind writes for you, and choose which notes it may read.",
   "author": "Staging Mind",

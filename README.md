@@ -27,7 +27,8 @@ vault costs nothing extra.
    matches and approve it. You never type a password into Obsidian.
 3. Your Staging Mind notes are copied into the Staging Mind folder. Run **Staging Mind: Sync now** from the command
    palette at any time. The plugin also syncs when Obsidian starts and every 15 minutes (you can change this, or set
-   it to 0).
+   it to 0). Between syncs it checks every minute for new Staging Mind notes, so a meeting's write-up and your actions
+   board reach the vault within a minute or so, with a notice you can click to open the write-up.
 
 ## What the plugin changes in your vault
 
@@ -37,7 +38,10 @@ vault costs nothing extra.
   same name.
 - When a note is deleted from your Staging Mind account, its copy goes to your bin (as set in Obsidian), so you can get
   it back.
-- The mirror is one way. Edits you make to a copy are replaced the next time that note changes on Staging Mind.
+- The mirror is one way. Edits you make to a copy are replaced the next time that note changes on Staging Mind. The
+  one exception is the actions board, `Staging Mind/Actions.md`: an action you tick, untick or move in or out of Done
+  there is marked done or open in your account, so the Actions page on Staging Mind agrees, and the board is copied
+  back with it in place. A board with ticks not yet sent is never copied over.
 - Transcripts are never copied: Staging Mind doesn't keep them.
 
 ## Network use
@@ -49,7 +53,9 @@ the advanced settings if you run Staging Mind yourself). It uses Obsidian's own 
 |---|---|
 | You choose Sign in | A request for a one-time code, then a check every few seconds until you approve it |
 | On start, every N minutes, and when you choose Sync now | A request for the list of your Staging Mind notes, then a request for each note that changed |
+| Every minute between syncs, unless syncing is set to 0 | A request for the list of your Staging Mind notes, then a request for each note that changed, only when the list changed |
 | On each sync, only when **Sync ticked notes** is on | The text of each ticked note that is new or changed, and a request to remove each one deleted, unticked or hidden since. Notes tagged `personal` or with your hidden tag are never sent |
+| On a sync after you tick, untick or move an action on the actions board | The meeting write-up with that action ticked or unticked, and the actions board written again to match. Only Staging Mind's own files are sent |
 | You choose Sign out | A request to end the sign-in |
 
 Every request carries the sign-in token the plugin keeps in its own `data.json` in your vault's `.obsidian` folder.

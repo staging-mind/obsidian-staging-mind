@@ -8,6 +8,8 @@ export class FakeApiClient implements ApiClient {
   readonly removedNotes: SourceNoteRemoval[] = [];
   readonly refusals = new Map<string, number>();
   readonly readPaths: string[] = [];
+  readonly writtenPaths: string[] = [];
+  private writeCount = 0;
   takesNotes = true;
   email: string | null = "person@example.com";
   isSignedOut = false;
@@ -30,6 +32,17 @@ export class FakeApiClient implements ApiClient {
       throw new ApiProblem("There is no such file.", 404);
     }
     return file.text;
+  }
+
+  async writeAccountFile(path: string, text: string): Promise<void> {
+    this.checkSignedIn();
+    const refusal = this.refusals.get(path);
+    if (refusal !== undefined) {
+      throw new ApiProblem("Refused.", refusal);
+    }
+    this.writtenPaths.push(path);
+    this.writeCount += 1;
+    this.files.set(path, { text, updatedAt: `2026-12-01T10:00:${String(this.writeCount).padStart(2, "0")}.000Z` });
   }
 
   async takesSourceNotes(): Promise<boolean> {

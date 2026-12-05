@@ -1,6 +1,6 @@
 {
   "name": "obsidian-staging-mind",
-  "version": "0.1.2",
+  "version": "0.1.4",
   "description": "Staging Mind for Obsidian: a copy of the notes Staging Mind writes for you, in your vault, and a choice of which notes it may read.",
   "license": "MIT",
   "type": "module",

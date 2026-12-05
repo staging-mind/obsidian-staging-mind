@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, readSettings, readTypedSyncMinutes } from "./pluginSettings";
+import { DEFAULT_SETTINGS, readSettings, readTypedSyncMinutes, withFreshSyncMemory } from "./pluginSettings";
 
 describe("readSettings", () => {
   it("uses the defaults on first run: personal hidden, Staging Mind folder, nothing sent", () => {
@@ -27,6 +27,41 @@ describe("readSettings", () => {
     expect(settings.syncMinutes).toBe(DEFAULT_SETTINGS.syncMinutes);
     expect(settings.sendsChangedNotes).toBe(false);
     expect(Object.keys(settings.mirroredFiles)).toEqual(["Notes/A.md"]);
+  });
+});
+
+describe("withFreshSyncMemory", () => {
+  const remembered = {
+    ...DEFAULT_SETTINGS,
+    signIn: { token: "old-token", email: "first@example.test", expiresAt: null },
+    sources: { folders: ["Projects"], includesTopLevelNotes: false },
+    mirroredFiles: {
+      "Meetings/One.md": { updatedAt: "2026-11-29T10:00:00.000Z", vaultPath: "Staging Mind/Meetings/One.md" },
+    },
+    syncedNotes: { "Projects/Hooks.md": "abc123" },
+    copiedBoard: "Board",
+  };
+
+  it("forgets what was sent and copied when signing in, keeping the ticked folders", () => {
+    const signIn = { token: "new-token", email: "second@example.test", expiresAt: null };
+    expect(withFreshSyncMemory(remembered, { signIn })).toEqual({
+      ...remembered,
+      signIn,
+      mirroredFiles: {},
+      syncedNotes: {},
+      copiedBoard: null,
+    });
+  });
+
+  it("signs out and forgets what was sent and copied when the address changes", () => {
+    const changed = withFreshSyncMemory(remembered, { signIn: null, apiUrl: "http://localhost:3101" });
+    expect(changed).toMatchObject({
+      apiUrl: "http://localhost:3101",
+      signIn: null,
+      mirroredFiles: {},
+      syncedNotes: {},
+    });
+    expect(changed.sources).toEqual(remembered.sources);
   });
 });
 

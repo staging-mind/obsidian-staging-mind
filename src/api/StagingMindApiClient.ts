@@ -51,6 +51,17 @@ export class StagingMindApiClient implements ApiClient {
   }
 
   /**
+   * Writes one of the files Staging Mind keeps with the account, such as a write-up with an action ticked.
+   * @param path The file's account path.
+   * @param text Its new text.
+   * @returns When Staging Mind has kept it.
+   * @throws ApiProblem when not signed in, the account is full, or the request fails.
+   */
+  async writeAccountFile(path: string, text: string): Promise<void> {
+    expectSuccess(await this.send("PUT", "/api/context/file", { path, text }));
+  }
+
+  /**
    * Asks, without sending any note, whether this Staging Mind takes changed notes from ticked areas. An empty request
    * is refused as invalid when it does, and not found when it doesn't.
    * @returns True when changed notes can be sent.

@@ -11,6 +11,7 @@ export type SourceNoteRemoval = Omit<SourceNote, "text">;
 export interface ApiClient {
   listAccountFiles(): Promise<readonly AccountFileSummary[]>;
   readAccountFile(path: string): Promise<string>;
+  writeAccountFile(path: string, text: string): Promise<void>;
   takesSourceNotes(): Promise<boolean>;
   sendSourceNote(note: SourceNote): Promise<void>;
   removeSourceNote(note: SourceNoteRemoval): Promise<void>;

@@ -32,6 +32,19 @@ describe("MirrorSync", () => {
     expect(vault.files.get("Staging Mind/A.md")).toContain("Two");
   });
 
+  it("marks a copy as an arrival only when earlier passes copied other notes", async () => {
+    const api = new FakeApiClient().withFile("A.md", "One");
+    const mirror = new MirrorSync(api, new FakeVault());
+    const first = await mirror.run("Staging Mind", {});
+    expect(first.copies).toEqual([{ accountPath: "A.md", vaultPath: "Staging Mind/A.md", isArrival: false }]);
+    api.withFile("Meetings/B.md", "Two").withFile("A.md", "One changed", "2026-11-15T10:00:00.000Z");
+    const second = await mirror.run("Staging Mind", first.mirroredFiles);
+    expect(second.copies.map((copy) => [copy.accountPath, copy.isArrival])).toEqual([
+      ["A.md", false],
+      ["Meetings/B.md", true],
+    ]);
+  });
+
   it("never touches the person's own notes, inside or outside the mirror folder", async () => {
     const api = new FakeApiClient().withFile("A.md", "From Staging Mind");
     const vault = new FakeVault()

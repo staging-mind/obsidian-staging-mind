@@ -41,6 +41,10 @@ export interface AccountFileWriteResponse {
   readonly updatedAt: string;
 }
 
+export interface WrittenFileDeletionResponse {
+  readonly deletedPath: string;
+}
+
 export type AccountFilePathCheck =
   | { readonly isValid: true; readonly path: string }
   | { readonly isValid: false; readonly problem: string };

@@ -3,7 +3,12 @@ import { type VaultSources, withFolderToggled } from "@stagingmind/domain/source
 import type { DeviceCode } from "../api/DeviceSignIn";
 import { areasToTick } from "../notes/sourceNotes";
 import { tidyMirrorFolder } from "../mirror/mirrorPaths";
-import { type PluginSettings, readTypedSyncMinutes, SENDING_NOTES_IS_AVAILABLE } from "../settings/pluginSettings";
+import {
+  type PluginSettings,
+  readTypedSyncMinutes,
+  SENDING_NOTES_IS_AVAILABLE,
+  withFreshSyncMemory,
+} from "../settings/pluginSettings";
 import type { VaultFiles } from "../vault/VaultFiles";
 import type StagingMindPlugin from "../main";
 
@@ -104,7 +109,7 @@ export class StagingMindSettingTab extends PluginSettingTab {
     new Setting(this.containerEl)
       .setName("Staging Mind folder")
       .setDesc(
-        "Meeting write-ups, cue lists and talking points are copied " +
+        "Meeting write-ups, your actions board, cue lists and talking points are copied " +
           "here. Edits you make to these copies are replaced when Staging Mind updates them. Notes of your own in " +
           "this folder are never touched.",
       )
@@ -115,7 +120,10 @@ export class StagingMindSettingTab extends PluginSettingTab {
       );
     new Setting(this.containerEl)
       .setName("Sync every (minutes)")
-      .setDesc('Also syncs when Obsidian starts and when you run "Sync now". 0 syncs only then.')
+      .setDesc(
+        'Also syncs when Obsidian starts and when you run "Sync now". 0 syncs only then. In between, new write-ups ' +
+          "reach the vault within a minute.",
+      )
       .addText((text) =>
         text.setValue(String(settings.syncMinutes)).onChange(async (value) => {
           const minutes = readTypedSyncMinutes(value);
@@ -228,7 +236,7 @@ export class StagingMindSettingTab extends PluginSettingTab {
       .addText((text) =>
         text.setValue(settings.apiUrl).onChange(async (value) => {
           if (/^https?:\/\/[^\s/]+/i.test(value.trim())) {
-            await this.plugin.save({ ...this.plugin.current(), apiUrl: value.trim(), signIn: null, mirroredFiles: {} });
+            await this.plugin.save(withFreshSyncMemory(this.plugin.current(), { signIn: null, apiUrl: value.trim() }));
           }
         }),
       );
